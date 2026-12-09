@@ -2,8 +2,7 @@
 
 # AutoHDR
 
-在指定程序运行时自动在指定显示器上打开 Windows HDR，并在最后一个匹配程序退出后
-关闭。
+在指定程序运行时自动在指定显示器上打开 Windows HDR，并在最后一个匹配程序退出后关闭。
 
 ## 用法
 
@@ -30,7 +29,5 @@ cargo build --release
 
 ## 备注
 
-- 轮询间隔为 500 ms（`src/watcher.rs`）。HDR 跟随显示器的目标状态，因此睡眠/
-  唤醒、热插拔导致已连接显示器集合变化时，会重新应用。
-- 优先使用 `DISPLAYCONFIG_DEVICE_INFO_SET_HDR_STATE`（16），在早于 Windows 11
-  24H2 的系统上回退到 `SET_ADVANCED_COLOR_STATE`（10）。
+- 轮询间隔为 500 ms（`src/watcher.rs`）。HDR 跟随显示器的目标状态，因此睡眠/唤醒、热插拔导致已连接显示器集合变化时，会重新应用。
+- 优先使用 `DISPLAYCONFIG_DEVICE_INFO_SET_HDR_STATE`（16），在早于 Windows 11 24H2 的系统上回退到 `SET_ADVANCED_COLOR_STATE`（10）。
