@@ -10,6 +10,7 @@ mod menu;
 mod process;
 mod theme;
 mod tray;
+mod version;
 mod watcher;
 mod win;
 
@@ -29,6 +30,7 @@ struct Options {
     config: Option<PathBuf>,
     verify: bool,
     help: bool,
+    version: bool,
 }
 
 fn main() {
@@ -43,6 +45,12 @@ fn main() {
             std::process::exit(2);
         }
     };
+
+    if options.version {
+        attach_console();
+        println!("{}", version::LABEL);
+        return;
+    }
 
     let exe = match win::exe_path() {
         Ok(path) => path,
@@ -252,6 +260,7 @@ fn parse_args() -> Result<Options, String> {
             }
             Some("verify-config" | "--verify-config") => options.verify = true,
             Some("-h" | "--help") => options.help = true,
+            Some("-V" | "--version") => options.version = true,
             Some(other) => return Err(format!("unknown argument `{other}`")),
             None => return Err("arguments must be Unicode except config paths".to_string()),
         }
@@ -267,9 +276,11 @@ usage
   autohdr-rs.exe                      run in the tray, this is the normal mode
   autohdr-rs.exe verify-config        check the config file and report problems
   autohdr-rs.exe --help
+  autohdr-rs.exe --version
 
 options
   -c, --config <path>                 use another config file
+  -V, --version                       print the version
 
 The tray menu is the interface: it switches HDR, adds and removes programs,
 lists the displays and chooses the language. The config file is next to the exe.

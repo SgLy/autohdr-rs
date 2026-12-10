@@ -16,7 +16,7 @@ use windows_sys::Win32::UI::WindowsAndMessaging::{
 
 use crate::config::Rule;
 use crate::lang::Strings;
-use crate::{app, autostart, display, lang, process, tray, win};
+use crate::{app, autostart, display, lang, process, tray, version, win};
 
 type MenuHandle = *mut c_void;
 
@@ -51,6 +51,7 @@ enum Action {
     Autostart,
     OpenConfig,
     Reload,
+    Homepage,
     Quit,
 }
 
@@ -289,6 +290,7 @@ fn build(t: &'static Strings) -> Menu {
     menu.item(menu.root, t.open_config, false, Action::OpenConfig);
     menu.item(menu.root, t.reload_config, false, Action::Reload);
     menu.separator(menu.root);
+    menu.item(menu.root, version::LABEL, false, Action::Homepage);
     menu.item(menu.root, t.quit, false, Action::Quit);
     menu
 }
@@ -394,6 +396,7 @@ fn run(window: HWND, action: Action, t: &'static Strings) {
             app::get().reload();
             tray::refresh(window);
         }
+        Action::Homepage => open_homepage(window),
         Action::Quit => unsafe { DestroyWindow(window); },
     }
 }
@@ -483,6 +486,24 @@ fn filter(pairs: &[(&str, &str)]) -> Vec<u16> {
     }
     out.push(0);
     out
+}
+
+fn open_homepage(window: HWND) {
+    let url = win::wide(version::REPOSITORY);
+    let opened = unsafe {
+        ShellExecuteW(
+            window,
+            std::ptr::null(),
+            url.as_ptr(),
+            std::ptr::null(),
+            std::ptr::null(),
+            SW_SHOWNORMAL,
+        )
+    };
+    let code = opened as usize;
+    if code <= 32 {
+        app::get().warn(format!("opening {} failed: error {code}", version::REPOSITORY));
+    }
 }
 
 fn open_config(window: HWND) {
